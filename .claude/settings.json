@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(npm test)",
+      "Bash(npm test:*)",
+      "Bash(npm run test:*)",
+      "Bash(npm run loadtest)",
+      "Bash(npm start)",
+      "Bash(npx jest:*)",
+      "Bash(node:*)",
+      "Bash(curl:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker:*)",
+      "Bash(make:*)",
+      "Bash(mkdir:*)",
+      "Bash(ls:*)",
+      "Bash(mv:*)"
+    ]
+  },
+  "env": {
+    "NODE_ENV": "development"
+  }
+}

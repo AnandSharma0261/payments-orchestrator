@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "Payments Orchestrator (cost-aware routing)",
+    "_postman_id": "f1a8e8c4-1e57-4a6a-9c7a-3a2b2e7f8d11",
+    "description": "Demo collection for the Techdome take-home. Boot the server with `npm start` or `docker compose up`, set `baseUrl` to http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "lastPaymentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Create Payment - INR RuPay (expect Razorpay, cheapest)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('201 Created', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.test('routing.policy = cost-aware', () => pm.expect(json.routing.policy).to.equal('cost-aware'));",
+              "pm.collectionVariables.set('lastPaymentId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 250000,\n  \"currency\": \"INR\",\n  \"card\": { \"number\": \"6521180000000007\" }\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/payments", "host": ["{{baseUrl}}"], "path": ["v1", "payments"] }
+      }
+    },
+    {
+      "name": "Create Payment - USD US Visa (expect Adyen, blended rate wins)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 5000,\n  \"currency\": \"USD\",\n  \"card\": { \"number\": \"4242424242424242\" }\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/payments", "host": ["{{baseUrl}}"], "path": ["v1", "payments"] }
+      }
+    },
+    {
+      "name": "Create Payment - EUR EU MC (expect Adyen, regulated cap)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 12000,\n  \"currency\": \"EUR\",\n  \"card\": { \"number\": \"5454000000000000\" }\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/payments", "host": ["{{baseUrl}}"], "path": ["v1", "payments"] }
+      }
+    },
+    {
+      "name": "Create Payment - unsupported currency (expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 1000,\n  \"currency\": \"ZZZ\",\n  \"card\": { \"number\": \"4242424242424242\" }\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/payments", "host": ["{{baseUrl}}"], "path": ["v1", "payments"] }
+      }
+    },
+    {
+      "name": "Get Payment",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/v1/payments/{{lastPaymentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "payments", "{{lastPaymentId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get Routing Trace (bonus)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/v1/payments/{{lastPaymentId}}/routing-trace",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "payments", "{{lastPaymentId}}", "routing-trace"]
+        }
+      }
+    },
+    {
+      "name": "Prometheus Metrics (bonus)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] }
+      }
+    }
+  ]
+}

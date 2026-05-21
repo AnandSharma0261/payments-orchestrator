@@ -1,0 +1,12 @@
+node_modules
+coverage
+.git
+.env
+.env.local
+hyperswitch
+loadtest/results-*.json
+tests
+*.md
+!README.md
+.vscode
+.idea
